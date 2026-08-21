@@ -156,7 +156,14 @@ Command ends after Phase 1 design. Report branch, IMPL_PLAN path, and generated 
    - Do not include full implementation code, model/service/controller bodies, migrations, or complete test suites
    - Keep this artifact as a validation/run guide; implementation details belong in `tasks.md` and the implementation phase
 
-**Output**: data-model.md, /contracts/*, quickstart.md
+4. **Generate visual companion** → `plan-visual.html`:
+   - Resolution order for the diagram design system: (1) project KB at `docs/_kb/diagram-design-system.html` with its `theme.css`; (2) bundled fallback at `.specify/templates/kb-visual-guide.html` with `.specify/templates/kb-theme.css`. If neither exists, skip silently
+   - Create `plan-visual.html` next to `plan.md`, following the resolved design system exactly: link its stylesheet via a relative path from the output file, reuse its mermaid theme initialization, and only use diagram paradigms defined there
+   - Recommended coverage: interface contracts as swimlane sequence diagrams, data model as ER diagram, key flows/branches as top-down flowcharts, phase/priority breakdown as stage-migration diagram
+   - Every diagram gets a one-line `.cap` caption below it; respect the KB's layout rules (e.g. vertical-first)
+   - Link the companion from plan.md and vice versa
+
+**Output**: data-model.md, /contracts/*, quickstart.md, plan-visual.html (when KB convention exists)
 
 ## Key rules
 

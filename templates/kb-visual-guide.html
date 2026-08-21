@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图表设计系统 · 四范式 · Spec Kit Visual Guide</title>
+<link rel="stylesheet" href="kb-theme.css">
+<style>
+  .callout { border-left:4px solid var(--accent); background:var(--green300); padding:12px 16px; border-radius:8px; margin:14px 0 22px; font-size:13.5px; color:#3C531A; }
+  .callout b { color:#2E4115; }
+</style>
+</head>
+<body>
+<div class="kb-topbar" style="position:static;">
+  <div class="brand">Spec Kit · Visual Guide</div>
+  <div class="kb-breadcrumb"><span class="cur">图表设计系统（bundled，源自 SwingLens KB `docs/_kb/diagram-design-system.html`）</span></div>
+</div>
+
+<div class="wrap">
+<header class="page-head">
+  <h1>图表设计系统 · 四范式</h1>
+  <p>spec-kit 产物（spec-visual.html / plan-visual.html）的唯一视觉基准。若项目自带 <code>docs/_kb/diagram-design-system.html</code>，以项目版为准；本文件是无 KB 项目的兜底。每张图必须能在本页找到范式出处。</p>
+</header>
+
+<div class="callout">
+  <b>⬇ 竖向排列是硬约定：</b>时序图、流程图一律<b>自上而下</b>——纵向 = 时间 / 因果方向，读图就是读顺序。
+  只有<b>前后对比(①)</b>与<b>阶段迁移(④)</b>允许左右排列（左右 = 并列 / 阶段递进），且其内部节点仍尽量 <code>direction TB</code>。
+  画图前先问：「这表达的是时间/因果吗？」是 → 竖向。
+</div>
+
+<!-- 范式① -->
+<section class="kb-section">
+  <h2><span class="n">①</span>前后架构对比图</h2>
+  <p class="cap">mermaid <code>flowchart LR</code> + <code>subgraph BEFORE/AFTER</code>。用途：迁移/重构的 delta——「从 X 换成 Y」。整体左右，<b>子图内部 <code>direction TB</code> 自上而下</b>。</p>
+  <div class="mermaid">
+flowchart LR
+  subgraph BEFORE["迁移前"]
+    direction TB
+    B1["旧入口"] --> B2["旧逻辑"] --> B3["风险点"]
+  end
+  subgraph AFTER["迁移后"]
+    direction TB
+    A1["新入口"] --> A2["新逻辑"] --> A3["收益"]
+  end
+  BEFORE -- "替换" --> AFTER
+  </div>
+  <p class="cap" style="margin-top:10px">要点：两个 subgraph 用「替换/迁移」箭头连接；左右是并列对比，不表示时间。</p>
+</section>
+
+<!-- 范式② -->
+<section class="kb-section">
+  <h2><span class="n">②</span>泳道时序图（接口契约）</h2>
+  <p class="cap">mermaid <code>sequenceDiagram</code>。用途：参与方交互、接口契约。<b>时间自上而下</b>；实线 <code>-&gt;&gt;</code>=调用、虚线 <code>--&gt;&gt;</code>=返回；<b>自身处理用自循环 <code>A-&gt;&gt;A:</code></b>；<code>Note over</code> 标注约束。</p>
+  <div class="mermaid">
+sequenceDiagram
+  participant C as Client
+  participant S as Server
+  participant D as Store
+  C->>S: request
+  S->>S: 校验（自循环）
+  S->>D: read/write
+  D-->>S: result
+  S-->>C: response
+  Note over S,D: 约束写在 Note 里
+  </div>
+  <p class="cap" style="margin-top:10px">要点：参与方横向分列、<b>时间下行</b>；返回一律虚线；自循环表达"一方内部的数据/逻辑闭环"；约束用 Note。</p>
+</section>
+
+<!-- 范式③ -->
+<section class="kb-section">
+  <h2><span class="n">③</span>触发流程 + 条件图</h2>
+  <p class="cap">mermaid <code>flowchart TD</code> + 菱形判断 <code>{"..."}</code>。用途：触发点、分支条件、决策路径。<b>自上而下 = 执行顺序</b>；菱形=判断分支。</p>
+  <div class="mermaid">
+flowchart TD
+  Start(["入口"]) --> Cond{"条件?"}
+  Cond -->|是| Act["动作"]
+  Cond -->|否| Alt["备选路径"]
+  Act --> End(["结束"])
+  Alt --> End
+  </div>
+  <p class="cap" style="margin-top:10px">要点：圆角 <code>([""])</code> 起止节点、菱形 <code>{""}</code> 判断、方框动作；分支汇聚后再下行，保持单一线性的纵向阅读。</p>
+</section>
+
+<!-- 范式④ -->
+<section class="kb-section">
+  <h2><span class="n">④</span>阶段迁移图</h2>
+  <p class="cap">mermaid <code>flowchart LR</code> P0→P1→P2 + <code>classDef</code> 优先级色。用途：迁移优先级、phase 路径、验收节点。<b>左右=阶段递进</b>；每个阶段内部的子任务/验收仍按竖向列。</p>
+  <div class="mermaid">
+flowchart LR
+  P0["<b>P0 · 必做</b><br/>核心项"]:::p0
+  P1["<b>P1 · 视情况</b><br/>次级项"]:::p1
+  P2["<b>P2 · 不做/后置</b><br/>延后项"]:::p2
+  P0 --> P1 --> P2
+  classDef p0 fill:#FEF2F2,stroke:#EF4444,color:#EF4444;
+  classDef p1 fill:#FBF3D4,stroke:#A88D37,color:#7A6A2A;
+  classDef p2 fill:#F2F2F2,stroke:#828282,color:#4E4E4E;
+  </div>
+</section>
+
+<!-- 辅助 -->
+<section class="kb-section">
+  <h2><span class="n">辅</span>辅助图：状态机 / ER</h2>
+  <p class="cap">mermaid <code>stateDiagram-v2</code>（生命周期、状态流转，自上而下）与 <code>erDiagram</code>（数据模型，data-model.md 配图用）。</p>
+  <div class="mermaid">
+stateDiagram-v2
+  [*] --> Idle
+  Idle --> Working: 触发
+  Working --> Done: 成功
+  Working --> Failed: 失败
+  Failed --> Working: 重试
+  Done --> [*]
+  </div>
+</section>
+
+<!-- Token -->
+<section class="kb-section">
+  <h2><span class="n">Tk</span>Token（色板）</h2>
+  <table>
+    <thead><tr><th>token</th><th>色值</th><th>语义</th></tr></thead>
+    <tbody>
+      <tr><td><code>--accent / --green700</code></td><td>#719342</td><td>brand.primary · 链接 / 主操作 / mermaid 主描边</td></tr>
+      <tr><td><code>--amber / --yellow700</code></td><td>#A88D37</td><td>brand.secondary · P1</td></tr>
+      <tr><td><code>--red / --red700</code></td><td>#EF4444</td><td>status.error · P0</td></tr>
+      <tr><td><code>--green300</code></td><td>#E8F3D8</td><td>background.positive · 节点底</td></tr>
+      <tr><td><code>--bg / --yellow300</code></td><td>#FBF8EE</td><td>background.page · 页面底</td></tr>
+      <tr><td><code>--ink / --mute</code></td><td>#4E4E4E / #828282</td><td>content.primary / secondary</td></tr>
+      <tr><td><code>--line / --gray300</code></td><td>#CDCDCD</td><td>border.default</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><b>图注</b>：每张图正下方一句 <code>.cap</code>，禁止图下堆文字。</li>
+    <li><b>竖向</b>：时序/流程默认 TD 或自上而下；只有 ①④ 用 LR。</li>
+    <li><b>mermaid 初始化</b>：复制本页页脚的 initialize 片段（品牌绿 themeVariables）。</li>
+  </ul>
+</section>
+
+<footer class="foot">Spec Kit Visual Guide · 源自 SwingLens KB 图表设计系统</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: true, theme: "default", flowchart: { curve: "basis" }, securityLevel: "loose",
+    themeVariables: {
+      primaryColor: "#E8F3D8", primaryBorderColor: "#719342", primaryTextColor: "#4E4E4E",
+      lineColor: "#828282", secondaryColor: "#F3F9FF", tertiaryColor: "#FBF8EE", background: "#FFFFFF",
+      fontFamily: '"DM Sans","PingFang SC",system-ui,sans-serif',
+      actorBkg: "#E8F3D8", actorBorder: "#719342", actorTextColor: "#4E4E4E",
+      signalColor: "#4E4E4E", signalTextColor: "#4E4E4E",
+      noteBkgColor: "#FBF8EE", noteBorderColor: "#A88D37", noteTextColor: "#4E4E4E",
+      nodeBkg: "#E8F3D8", nodeBorder: "#719342", clusterBkg: "#FCFDF6", clusterBorder: "#CDCDCD"
+    }
+  });
+</script>
+</body>
+</html>

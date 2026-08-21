@@ -233,6 +233,12 @@ Given that feature description, do this:
 
    d. **Update Checklist**: After each validation iteration, update the checklist file with current pass/fail status
 
+9. **Generate visual companion**: after validation passes, create `spec-visual.html` next to `spec.md`, following the diagram design system. Resolution order for the design system: (1) project KB at `docs/_kb/diagram-design-system.html` with its `theme.css`; (2) bundled fallback at `.specify/templates/kb-visual-guide.html` with `.specify/templates/kb-theme.css`. If neither exists, skip silently.
+   - Follow the resolved design system exactly: link its stylesheet via a relative path from the output file, reuse its mermaid theme initialization, and only use diagram paradigms defined there
+   - Recommended coverage: primary user flow with branch conditions as a top-down flowchart, actor/system interactions as a swimlane sequence diagram, before/after comparison when the feature replaces existing behavior, story priority breakdown as a stage-migration diagram, lifecycle state machines where relevant
+   - Every diagram gets a one-line `.cap` caption below it; respect the KB's layout rules (e.g. vertical-first)
+   - Link the companion from spec.md's header and vice versa
+
 ## Mandatory Post-Execution Hooks
 
 **You MUST complete this section before reporting completion to the user.**
