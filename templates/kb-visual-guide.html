@@ -19,7 +19,7 @@
 <div class="wrap">
 <header class="page-head">
   <h1>图表设计系统 · 四范式</h1>
-  <p>spec-kit 产物（spec-visual.html / plan-visual.html）的唯一视觉基准。若项目自带 <code>docs/_kb/diagram-design-system.html</code>，以项目版为准；本文件是无 KB 项目的兜底。每张图必须能在本页找到范式出处。</p>
+  <p>spec-kit 产物（spec-visual.html / plan-visual.html）的唯一视觉基准。若项目自带 <code>docs/_kb/diagram-design-system.html</code>，以项目版为准；本文件是无 KB 项目的兜底。每张图必须能在本页找到范式出处，并逐条通过<a href="#checklist">画图前自检清单</a>。</p>
 </header>
 
 <div class="callout">
@@ -112,6 +112,90 @@ stateDiagram-v2
   </div>
 </section>
 
+<!-- 语法硬约束 -->
+<section class="kb-section">
+  <h2><span class="n">语</span>语法硬约束（写错就不渲染）</h2>
+  <p class="cap">以下七条是 mermaid 解析器层面的坑，不是风格问题。中文文案、含括号的字段名最容易踩。生成图后必须在浏览器里实渲染一次，报错就把解析器原话贴回去让它改。</p>
+  <table>
+    <thead><tr><th>规则</th><th>错</th><th>对</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>节点与边的文字一律双引号包住</b><br/>含 <code>( ) : , / #</code>、中文全角括号、空格的裸文字会炸</td>
+        <td><code>A[Settings (admin)]</code></td>
+        <td><code>A["Settings (admin)"]</code></td>
+      </tr>
+      <tr>
+        <td><b>小写 <code>end</code> 不能作节点名</b><br/>解析器把它当 subgraph 结束符</td>
+        <td><code>flow --&gt; end</code></td>
+        <td><code>flow --&gt; End</code></td>
+      </tr>
+      <tr>
+        <td><b><code>--</code> 后不接裸 <code>o</code> / <code>x</code></b><br/><code>--o</code> <code>--x</code> 是箭头类型，不是节点</td>
+        <td><code>A--oB</code></td>
+        <td><code>A --- oB</code> 或改名</td>
+      </tr>
+      <tr>
+        <td><b>换行方式全图统一</b><br/><code>&lt;br/&gt;</code> 与 markdown 字符串换行不可混用</td>
+        <td>同图既有 <code>&lt;br/&gt;</code> 又有 markdown 串</td>
+        <td>本规范统一用 <code>&lt;br/&gt;</code></td>
+      </tr>
+      <tr>
+        <td><b>subgraph 写成 <code>id["标签"]</code></b><br/>裸标签带空格、id 撞节点名都会炸</td>
+        <td><code>subgraph 迁移前</code></td>
+        <td><code>subgraph BEFORE["迁移前"]</code></td>
+      </tr>
+      <tr>
+        <td><b>sequenceDiagram 文字里的分号转义</b></td>
+        <td><code>A-&gt;&gt;B: a; b</code></td>
+        <td><code>A-&gt;&gt;B: a#59; b</code></td>
+      </tr>
+      <tr>
+        <td><b><code>box</code> 只接受 <code>rgb()</code> / <code>rgba()</code></b><br/>hex 无效（<code>rect</code> 同）</td>
+        <td><code>box #E8F3D8 组</code></td>
+        <td><code>box rgb(232,243,216) 组</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:26px">该用而常忘的语法</h3>
+  <p class="cap">下列全部在 mermaid v10 可用，不必等升版。用它们表达分支与时序，胜过把状态硬塞进节点文字。</p>
+  <table>
+    <thead><tr><th>语法</th><th>用途</th><th>替代掉的坏写法</th></tr></thead>
+    <tbody>
+      <tr><td><code>alt / else</code>、<code>opt</code>、<code>par / and</code></td><td>时序图里的条件、可选、并行分支</td><td>用自循环 <code>A-&gt;&gt;A: 失败则…</code> 冒充分支</td></tr>
+      <tr><td><code>autonumber</code></td><td>时序图自动编号，评审可指名「第 5 步不对」</td><td>口头描述「中间那一步」</td></tr>
+      <tr><td><code>A-&gt;&gt;+B</code> / <code>B--&gt;&gt;-A</code></td><td>激活条，显示谁在处理中</td><td>看不出耗时归属</td></tr>
+      <tr><td><code>accTitle:</code> / <code>accDescr:</code></td><td>图的可访问标题与描述，进 SVG <code>&lt;title&gt;</code></td><td>图对读屏软件完全不可读</td></tr>
+      <tr><td><code>state x &lt;&lt;choice&gt;&gt;</code> / <code>&lt;&lt;fork&gt;&gt;</code></td><td>状态图的条件分支与并发分叉</td><td>用普通状态硬凑分支</td></tr>
+      <tr><td><code>A@{ shape: cyl }</code>（<b>v11 起</b>）</td><td>按语义名选形状，不必记括号对</td><td>记错 <code>([ ])</code> <code>{{ }}</code> <code>[( )]</code> 导致解析失败</td></tr>
+    </tbody>
+  </table>
+  <p class="cap" style="margin-top:10px">本页与由本规范生成的页面用 <code>mermaid@11</code>（含 11.6–11.10 的多个 XSS 修复）。若目标项目的既有页面仍钉 v10，沿用该页版本，勿混用 v11 专属语法。</p>
+</section>
+
+<!-- 自检清单 -->
+<section class="kb-section" id="checklist">
+  <h2><span class="n">查</span>画图前自检清单</h2>
+  <p class="cap">逐条打勾，任一条不过就改图或删图。第 0 条是闸门：先决定该不该画，再决定怎么画。来源：<a href="https://c4model.com/diagrams/checklist">C4 图评审清单</a>（Simon Brown）+ 图论可读性实证（交叉边优先于对称性）+ AI 生成图的失效模式统计。</p>
+  <table>
+    <thead><tr><th>#</th><th>检查项</th><th>不过怎么办</th></tr></thead>
+    <tbody>
+      <tr><td><b>0</b></td><td><b>这张图给了散文给不了的东西吗？</b>图与旁边文字说同一件事 ⇒ 删掉一个</td><td>删图。含具体数值的内容改表格；线性步骤改编号列表</td></tr>
+      <tr><td>1</td><td>能在<b>四范式</b>里找到出处（①前后对比 / ②泳道时序 / ③触发流程 / ④阶段迁移 / 辅：状态机·ER）</td><td>选错范式：结构问题用②会丢「谁调谁」；生命周期问题用②会丢「哪些状态合法」</td></tr>
+      <tr><td>2</td><td><b>节点数 ≤ 12</b></td><td>拆成多张图，或把细节上收成一个节点 —— 不要把多项内容压进一个节点的文字里</td></tr>
+      <tr><td>3</td><td><b>单一抽象层级</b>：不把模块级与函数级、业务流与实现细节混在一张图</td><td>拆层，一层一张</td></tr>
+      <tr><td>4</td><td><b>每个节点对应真实存在的产物</b>：文件、类型、字段、端点、组件名，能在代码或文档里查到</td><td>查证后改名或删除。凭印象生成的组件名是 AI 画图最常见的错误</td></tr>
+      <tr><td>5</td><td><b>每条边有动词标签，且方向与标签一致</b></td><td>补标签。无标签的线是缺陷不是留白；<code>使用</code> <code>调用</code> 这类空词同样不合格</td></tr>
+      <tr><td>6</td><td><b>单一流向</b>：全图 TD 或全图 LR，不混</td><td>见「竖向硬约定」：表时间/因果 ⇒ 竖向；只有 ①④ 可横向</td></tr>
+      <tr><td>7</td><td><b>无交叉边</b>（实证中交叉数对可读性的影响大于对称与间距）</td><td>调整节点顺序或分支汇聚点；实在无法避免则让交叉尽量接近直角</td></tr>
+      <tr><td>8</td><td><b>颜色不是唯一编码</b>：优先级、状态等必须同时有文字或形状承载；用到的每种颜色都要能解释</td><td>加文字 tag。解释不了的颜色直接去掉（去色后仍读得懂 = 合格）</td></tr>
+      <tr><td>9</td><td><b>图内编号引用可解</b>：<code>R9</code> <code>FR-018</code> 之类要在 <code>.cap</code> 或图内注明含义</td><td>补进图注。脱离原文档就读不懂 ⇒ 过不了「陌生人测试」</td></tr>
+      <tr><td>10</td><td><b>正下方一句 <code>.cap</code> 写这张图的结论</b>，不是复述节点</td><td>重写图注。禁止图下堆多段文字</td></tr>
+    </tbody>
+  </table>
+  <p class="cap" style="margin-top:10px">生成后必须实渲染一次再提交 —— 未渲染过的 mermaid 不算完成。无浏览器时可用 mermaid 官方解析器批量校验：装 <code>mermaid@11</code> + <code>jsdom</code>，在 jsdom 环境里对每个 <code>&lt;div class="mermaid"&gt;</code> 块调 <code>mermaid.parse()</code>，失败即非零退出。</p>
+</section>
+
 <!-- Token -->
 <section class="kb-section">
   <h2><span class="n">Tk</span>Token（色板）</h2>
@@ -137,7 +221,7 @@ stateDiagram-v2
 <footer class="foot">Spec Kit Visual Guide · 源自 SwingLens KB 图表设计系统</footer>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 <script>
   mermaid.initialize({
     startOnLoad: true, theme: "default", flowchart: { curve: "basis" }, securityLevel: "loose",
