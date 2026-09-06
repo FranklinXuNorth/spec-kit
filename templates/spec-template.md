@@ -36,6 +36,22 @@
 1. **Given** [initial state], **When** [action], **Then** [expected outcome]
 2. **Given** [initial state], **When** [action], **Then** [expected outcome]
 
+**QA 验证步骤** *(mandatory — 2026-09-04 起)*:
+
+<!--
+  PRD 写的是产品视角；spec 的 scenario 必须进一步落到 QA 可执行的关键步骤。
+  每个 user story 配一段 QA 验证步骤：前置（环境 / 账号 / 数据）、逐步操作、
+  每步的可观察断言（UI 可见结果、接口返回、DB 行、日志行）、以及清理动作。
+  写到「QA 不读代码也能照着做」的粒度；断言优先用可查证的口径（表名 + 关键列、
+  端点 + 关键字段），不要写「功能正常」这类不可判定的话。
+-->
+
+- **前置**: [环境（local/test）、账号角色与关系、需要预先存在的数据]
+- **步骤 → 断言**:
+  1. [操作] → [可观察结果：UI / 接口字段 / DB 行]
+  2. [操作] → [可观察结果]
+- **清理**: [测试数据如何清 / 或说明无需清理]
+
 ---
 
 ### User Story 2 - [Brief Title] (Priority: P2)
